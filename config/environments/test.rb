@@ -63,3 +63,12 @@ Rails.application.configure do
   # Raise error when a before_action's only/except options reference missing actions.
   config.action_controller.raise_on_missing_callback_actions = true
 end
+
+# The Authentik strategy is registered at boot. Give the test process credentials
+# so request specs can exercise the callback. Examples that hide OIDC clear these.
+client_id = ENV.fetch("AUTHENTIK_CLIENT_ID", nil)
+client_secret = ENV.fetch("AUTHENTIK_CLIENT_SECRET", nil)
+if client_id.blank? || client_secret.blank?
+  ENV["AUTHENTIK_CLIENT_ID"] = "test-client-id"
+  ENV["AUTHENTIK_CLIENT_SECRET"] = "test-client-secret"
+end

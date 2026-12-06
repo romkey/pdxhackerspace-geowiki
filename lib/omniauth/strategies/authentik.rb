@@ -25,6 +25,8 @@ module OmniAuth
       end
 
       extra do
+        # Group names stay on raw_info. OidcGroups reads OIDC_GROUPS_CLAIM
+        # (Authentik's default profile scope uses "groups").
         {
           raw_info: raw_info,
         }

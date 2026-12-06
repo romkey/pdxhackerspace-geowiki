@@ -69,33 +69,45 @@ The Docker image will be available at `ghcr.io/<username>/pdxhackerspace-geowiki
 
 ## Authentication
 
-The application supports authentication via OmniAuth with Authentik as the identity provider, plus an optional local admin login.
+The application supports OpenID Connect login through Authentik, plus optional local accounts defined in the environment. Restart the app after changing these variables.
 
-### Authentik Setup
+### Authentik
 
-To enable Authentik authentication, set the following environment variables:
+Create a confidential OAuth2/OpenID provider in Authentik that uses the authorization code grant. Set the redirect URI to:
 
-- `AUTHENTIK_CLIENT_ID`: Your Authentik OAuth2 client ID
-- `AUTHENTIK_CLIENT_SECRET`: Your Authentik OAuth2 client secret
-- `AUTHENTIK_SITE`: Your Authentik instance URL (default: https://authentik.example.com)
+```text
+https://<your-geowiki-host>/auth/authentik/callback
+```
 
-The application requests the `admin` scope to receive the `is_admin` claim from Authentik. Make sure your Authentik application is configured to:
-1. Request the `admin` scope
-2. Return the `is_admin` claim in the userinfo response
+Assign the `openid`, `email`, and `profile` scopes. Authentik's default profile scope puts the user's group names in the `groups` claim of the userinfo response. If you return groups under a different claim, set `OIDC_GROUPS_CLAIM` to that name and include its scope in `OIDC_SCOPES`.
 
-### Local Admin Login
+- `AUTHENTIK_CLIENT_ID`: OAuth2 client ID
+- `AUTHENTIK_CLIENT_SECRET`: OAuth2 client secret
+- `AUTHENTIK_SITE`: Authentik origin, for example `https://authentik.example.com`
+- `OIDC_PROVIDER_NAME`: Name on the login button. The button reads `Login via <name>`. Defaults to `Authentik`.
+- `OIDC_GROUPS_CLAIM`: Userinfo claim that lists group names. Defaults to `groups`.
+- `OIDC_ADMIN_GROUP`: Authentik group whose members are admins
+- `OIDC_USER_GROUP`: Authentik group whose members are normal users
+- `OIDC_SCOPES`: Scopes to request. Defaults to `openid email profile`
+- `OIDC_HOST`: Public origin of this app, such as `https://geowiki.example.com`, with no trailing path. Set this when a reverse proxy terminates TLS so the redirect URI is the public https URL.
 
-For development or emergency access, you can set up a local admin account via environment variables:
+Group names match exactly, after surrounding whitespace is removed. Members of the admin group can log in even when they are not in the user group. If `OIDC_USER_GROUP` is unset, anyone Authentik accepts can log in as a normal user. If `OIDC_ADMIN_GROUP` is unset, Authentik logins are not admins. Someone in neither configured group is refused. Each successful login refreshes admin status from the current groups.
 
-- `LOCAL_ADMIN_EMAIL`: Email address for local admin login
-- `LOCAL_ADMIN_PASSWORD`: Password for local admin login
+When these client credentials are set, the login page is a form whose button says `Login via <OIDC_PROVIDER_NAME>`. The local email and password form is collapsed under **Or local login**. An Authentik email that matches an existing local account links that account instead of creating a second one.
 
-When these are set, users can log in with these credentials through the standard login form. The local admin account will be created automatically with admin privileges.
+### Local accounts
 
-### User Roles
+Local accounts stay available when Authentik is configured.
 
-- **Users**: Regular authenticated users
-- **Admins**: Users with `is_admin: true` (set via Authentik claim or local admin)
+- `LOCAL_ADMIN_EMAIL`, `LOCAL_ADMIN_PASSWORD`, `LOCAL_ADMIN_NAME`: admin account, created on login
+- `LOCAL_USER_EMAIL`, `LOCAL_USER_PASSWORD`, `LOCAL_USER_NAME`: normal account, created on login
+
+Passwords are stored as bcrypt digests. Database accounts that already have a password can use the same form.
+
+### User roles
+
+- **Users**: Authenticated non-admin accounts
+- **Admins**: `is_admin` from the Authentik admin group, or from the local admin account
 
 Use `current_user.admin?` in controllers to check for admin status, or `require_admin!` to restrict access to admin-only actions.
 

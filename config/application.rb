@@ -14,7 +14,9 @@ module Geowiki
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.
-    config.autoload_lib(ignore: ["assets", "tasks", "omniauth"])
+    # oidc_*.rb is required from config/initializers/omniauth.rb. Initializers run
+    # before autoload, and eager load would otherwise define those constants twice.
+    config.autoload_lib(ignore: ["assets", "tasks", "omniauth", "oidc_config.rb", "oidc_groups.rb"])
 
     # Configuration for the application, engines, and railties goes here.
     #

@@ -4,7 +4,7 @@ class SessionsController < ApplicationController
   skip_before_action :authenticate_user!, only: [:new, :create, :omniauth, :failure]
 
   def new
-    @user = User.new
+    prepare_login_form
   end
 
   def create
@@ -16,22 +16,25 @@ class SessionsController < ApplicationController
            authenticate_database_user(email, password)
 
     if user
-      session[:user_id] = user.id
+      sign_in(user)
       redirect_to root_path, notice: login_notice_for(user)
     else
       flash.now[:alert] = "Invalid email or password."
+      prepare_login_form
       render :new, status: :unprocessable_content
     end
   end
 
   def omniauth
-    user = User.from_omniauth(request.env["omniauth.auth"])
-    if user.save
-      session[:user_id] = user.id
-      redirect_to root_path, notice: "Logged in successfully."
-    else
-      redirect_to login_path, alert: "Authentication failed: #{user.errors.full_messages.join(', ')}"
-    end
+    auth = request.env["omniauth.auth"]
+    return reject_missing_auth if auth.blank? || auth.uid.blank?
+
+    user = User.from_omniauth(auth)
+    return reject_unauthorized_oidc_user(user) unless user.authorized_via_oidc?
+    return reject_invalid_oidc_user(user) unless user.save
+
+    sign_in(user)
+    redirect_to root_path, notice: login_notice_for(user)
   end
 
   def failure
@@ -44,6 +47,38 @@ class SessionsController < ApplicationController
   end
 
   private
+
+  def prepare_login_form
+    @oidc_configured = OidcConfig.configured?
+    @oidc_login_label = OidcConfig.login_label
+    @oidc_request_path = OidcConfig.request_path
+    @local_login_available = local_login_available?
+  end
+
+  def local_login_available?
+    ENV["LOCAL_ADMIN_EMAIL"].present? ||
+      ENV["LOCAL_USER_EMAIL"].present? ||
+      User.local_accounts.exists?
+  end
+
+  def sign_in(user)
+    reset_session
+    session[:user_id] = user.id
+  end
+
+  def reject_missing_auth
+    redirect_to login_path, alert: "Authentication failed. Please try again."
+  end
+
+  def reject_unauthorized_oidc_user(user)
+    user.revoke_admin!
+    redirect_to login_path, alert: "Your account is not in an authorized group."
+  end
+
+  def reject_invalid_oidc_user(user)
+    message = user.errors.full_messages.join(", ")
+    redirect_to login_path, alert: "Authentication failed: #{message}"
+  end
 
   def authenticate_local_admin(email, password)
     return nil unless local_admin_credentials_match?(email, password)
