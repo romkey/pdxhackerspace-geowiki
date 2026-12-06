@@ -36,13 +36,12 @@ services:
       DATABASE_USER: postgres
       DATABASE_PASSWORD: postgres
       RAILS_ENV: development
-      # Authentik OAuth2 Configuration (optional)
-      # AUTHENTIK_CLIENT_ID: ${AUTHENTIK_CLIENT_ID}
-      # AUTHENTIK_CLIENT_SECRET: ${AUTHENTIK_CLIENT_SECRET}
-      # AUTHENTIK_SITE: ${AUTHENTIK_SITE:-https://authentik.example.com}
-      # Local Admin Login (optional)
-      # LOCAL_ADMIN_EMAIL: ${LOCAL_ADMIN_EMAIL}
-      # LOCAL_ADMIN_PASSWORD: ${LOCAL_ADMIN_PASSWORD}
+      # Authentik OIDC and local accounts come from .env (see env.example).
+      # AUTHENTIK_CLIENT_ID, AUTHENTIK_CLIENT_SECRET, AUTHENTIK_SITE
+      # OIDC_PROVIDER_NAME, OIDC_GROUPS_CLAIM, OIDC_ADMIN_GROUP, OIDC_USER_GROUP
+      # OIDC_SCOPES, OIDC_HOST
+      # LOCAL_ADMIN_EMAIL, LOCAL_ADMIN_PASSWORD, LOCAL_ADMIN_NAME
+      # LOCAL_USER_EMAIL, LOCAL_USER_PASSWORD, LOCAL_USER_NAME
 
   test:
     build: .

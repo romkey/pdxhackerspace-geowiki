@@ -6,41 +6,26 @@
           <h2 class="text-center">Login</h2>
         </div>
         <div class="card-body">
-          <% if ENV["AUTHENTIK_CLIENT_ID"].present? %>
-            <div class="mb-4">
-              <%= link_to "Login with Authentik", "/auth/authentik", class: "btn btn-primary btn-lg w-100" %>
-            </div>
-            <hr>
-            <p class="text-center text-muted">Or</p>
-            <hr>
-          <% end %>
-
-          <% if ENV["LOCAL_ADMIN_EMAIL"].present? || User.where(provider: nil).exists? %>
-            <%= form_with url: login_path, local: true, class: "mt-4" do |form| %>
-              <div class="mb-3">
-                <%= form.label :email, class: "form-label" %>
-                <%= form.email_field :email, class: "form-control", required: true, autofocus: true %>
-              </div>
-
-              <div class="mb-3">
-                <%= form.label :password, class: "form-label" %>
-                <%= form.password_field :password, class: "form-control", required: true %>
-              </div>
-
-              <div class="d-grid">
-                <%= form.submit "Login", class: "btn btn-primary" %>
-              </div>
+          <% if @oidc_configured %>
+            <%= form_with url: @oidc_request_path, method: :post, data: { turbo: false }, class: "d-grid" do %>
+              <%= submit_tag @oidc_login_label, class: "btn btn-primary btn-lg w-100" %>
             <% end %>
           <% end %>
 
-          <% if flash[:alert] %>
-            <div class="alert alert-danger mt-3" role="alert">
-              <%= flash[:alert] %>
-            </div>
+          <% if @local_login_available %>
+            <% if @oidc_configured %>
+              <details class="mt-4">
+                <summary class="text-muted">Or local login</summary>
+                <%= render "local_form", autofocus: false %>
+              </details>
+            <% else %>
+              <%= render "local_form", autofocus: true %>
+            <% end %>
+          <% elsif !@oidc_configured %>
+            <p class="text-muted mb-0">No login method is configured.</p>
           <% end %>
         </div>
       </div>
     </div>
   </div>
 </div>
-

@@ -49,6 +49,22 @@ RSpec.describe "Authentication" do
       expect(user.password_digest).not_to eq("local-admin-secret")
       expect(user.authenticate("local-admin-secret")).to eq(user)
     end
+
+    it "logs in a local non-admin from the environment" do
+      allow(ENV).to receive(:fetch).and_call_original
+      allow(ENV).to receive(:fetch).with("LOCAL_USER_EMAIL", nil).and_return("member@example.com")
+      allow(ENV).to receive(:fetch).with("LOCAL_USER_PASSWORD", nil).and_return("local-user-secret")
+      allow(ENV).to receive(:fetch).with("LOCAL_USER_NAME", "Local User").and_return("Local User")
+
+      post login_path,
+           params: { email: "member@example.com", password: "local-user-secret" },
+           headers: browser_headers
+
+      expect(response).to redirect_to(root_path)
+      user = User.find_by!(email: "member@example.com")
+      expect(user).not_to be_admin
+      expect(user.authenticate("local-user-secret")).to eq(user)
+    end
   end
 
   describe "authenticated-only pages" do
