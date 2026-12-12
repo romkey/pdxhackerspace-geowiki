@@ -81,12 +81,11 @@ class Room < ApplicationRecord
   def nearest_wall_distance(x, y)
     return nil unless map.has_scale?
 
-    distances = {
-      north: y - top,
-      south: bottom - y,
-      west: x - left,
-      east: right - x,
-    }
+    distances = {}
+    # A collapsed axis has no walls to measure from: its edges are always 0 away.
+    distances.merge!(north: y - top, south: bottom - y) if height_percent.positive?
+    distances.merge!(west: x - left, east: right - x) if width_percent.positive?
+    return nil if distances.empty?
 
     nearest = distances.min_by { |_, d| d }
     wall_name = nearest[0]
