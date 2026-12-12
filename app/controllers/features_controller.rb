@@ -114,8 +114,7 @@ class FeaturesController < ApplicationController
       x: location.x.to_f,
       y: location.y.to_f,
       elevation_inches: location.elevation&.to_f,
-      # ResourceLocation#position_description assumes the point is in a room.
-      position_description: room ? location.position_description(include_distance: true) : nil,
+      position_description: location.position_description(include_distance: true),
       updated_at: location.updated_at.iso8601,
     }
   end

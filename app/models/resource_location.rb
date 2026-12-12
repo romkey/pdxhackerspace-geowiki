@@ -13,6 +13,8 @@ class ResourceLocation < ApplicationRecord
 
   def position_description(include_distance: true)
     desc = map.position_description_for(x, y, include_distance: include_distance)
+    return nil unless desc
+
     desc += " at #{elevation.to_i}\" elevation" if elevation.present? && elevation.positive?
     desc
   end

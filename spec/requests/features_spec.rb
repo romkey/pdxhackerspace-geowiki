@@ -45,6 +45,14 @@ RSpec.describe "Features export" do
     expect(by_name.keys).to contain_exactly("Cabinet left of the laser", "Top shelf", "Pallet")
   end
 
+  it "describes a point in a zero-width room instead of failing the export" do
+    hallway = Room.create!(map: Map.first, name: "Hallway", x1: 60, y1: 0, x2: 60, y2: 40)
+    Resource.create!(name: "Coat hook", internal: true).resource_locations.create!(map: Map.first, x: 60, y: 5)
+
+    expect(by_name["Coat hook"]["locations"].first)
+      .to include("room_id" => hallway.id, "position_description" => a_string_starting_with("In Hallway"))
+  end
+
   it "handles a point outside every room" do
     expect(by_name["Pallet"]["locations"].first).to include("room_id" => nil, "position_description" => nil)
   end
