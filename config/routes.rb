@@ -50,6 +50,9 @@ Rails.application.routes.draw do
   # RAG export
   get "rag", to: "rag#show", as: :rag, defaults: { format: :json }
 
+  # Every map feature an anonymous visitor can see, for geowiki2rag
+  get "features", to: "features#index", as: :features, defaults: { format: :json }
+
   # Defines the root path route ("/")
   root "home#index"
 end

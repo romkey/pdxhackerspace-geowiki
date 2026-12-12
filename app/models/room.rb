@@ -46,8 +46,10 @@ class Room < ApplicationRecord
   def position_description_for(x, y, include_distance: true)
     return nil unless contains_point?(x, y)
 
-    relative_x = (x - left) / width_percent
-    relative_y = (y - top) / height_percent
+    # A room drawn as a line (zero width or height) has no inside to place
+    # the point in along that axis: call it centred rather than divide by 0.
+    relative_x = width_percent.positive? ? (x - left) / width_percent : 0.5
+    relative_y = height_percent.positive? ? (y - top) / height_percent : 0.5
 
     horizontal = if relative_x < 0.33
                    "west"
