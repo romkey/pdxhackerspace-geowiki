@@ -67,6 +67,14 @@ git push origin v1.0.0
 
 The Docker image will be available at `ghcr.io/<username>/pdxhackerspace-geowiki`.
 
+## Feature export
+
+`GET /features.json` returns every map, every room with its rectangle, and
+every resource that is not admin-only (nor below an admin-only one), with
+its map positions. It needs no login. geowiki2rag reads it to build the
+location registry for the hackerspace RAG pipeline; `format_version` changes
+if its shape does.
+
 ## Authentication
 
 The application supports OpenID Connect login through Authentik, plus optional local accounts defined in the environment. Restart the app after changing these variables.
