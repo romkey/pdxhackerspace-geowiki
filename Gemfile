@@ -1,6 +1,6 @@
 source "https://rubygems.org"
 
-ruby "4.0.10"
+ruby "4.1.0"
 
 gem "active_storage_validations", "~> 4.1"
 gem "bcrypt", "~> 3.1"
