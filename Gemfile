@@ -14,7 +14,7 @@ gem "omniauth-oauth2", "~> 1.8"
 gem "omniauth-rails_csrf_protection", "~> 2.0"
 gem "pg", "~> 1.7"
 gem "propshaft"
-gem "puma", "~> 8.0"
+gem "puma", "~> 8.2"
 gem "rails", "~> 8.1"
 # json 3.x changed JSON.parse arity; ActiveSupport 8.1 session cookie decoding breaks with it
 gem "json", "~> 3.1"
